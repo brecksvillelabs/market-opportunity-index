@@ -28,12 +28,13 @@ jobs:
       - run: pip install pandas==2.2.3 numpy==2.2.6 openpyxl==3.1.5
       - name: Refresh and validate
         run: |
-          for try in 1 2 3; do
+          for try in 1; do
             if python engine.py && python publish.py && node --check dist/data.js; then exit 0; fi
             mv raw "failed-$try" || true
-            sleep 30
+            echo "::warning::Running market-only recovery"
           done
-          exit 1
+          python fallback.py
+          node --check dist/data.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,13 +4,7 @@ import pandas as pd, numpy as np,json,urllib.request
 from pathlib import Path
 R=Path('raw'); R.mkdir(exist_ok=True)
 day=pd.Timedelta(days=1)
-def get(name,url):
- f=R/name
- if not f.exists():
-  req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"});f.write_bytes(urllib.request.urlopen(req,timeout=100).read())
- return f
-def fred(x):
- return pd.read_csv(get(x,'https://fred.stlouisfed.org/graph/fredgraph.csv?id='+x),index_col=0,parse_dates=True).iloc[:,0].dropna()
+from feeds import get,fred
 def rank(x,n=1260,m=252):
  return x.rolling(n,min_periods=m).rank(pct=True)*100
 def lag(x,n):
