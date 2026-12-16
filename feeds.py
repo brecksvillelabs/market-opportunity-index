@@ -5,7 +5,7 @@ def get(name,url):
  f=R/name
  if f.exists():return f
  tmp=f.with_suffix(f.suffix+'.part')
- subprocess.run(['curl','-fsSL','--max-time','45','--retry','2','--retry-delay','3','-A','Mozilla/5.0',url,'-o',str(tmp)],check=True)
+ subprocess.run(['curl','--http1.1','-fsSL','--max-time','15' if 'stlouisfed.org' in url else '45','--retry','0' if 'stlouisfed.org' in url else '2','--retry-delay','3','-A','Mozilla/5.0',url,'-o',str(tmp)],check=True)
  tmp.replace(f)
  return f
 def fred(k):
