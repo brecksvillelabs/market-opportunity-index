@@ -9,6 +9,15 @@ def get(name,url):
  tmp.replace(f)
  return f
 def fred(k):
+ if k!='VIXCLS' and not (R/k).exists():
+  import re
+  try:
+   src=get(k+'.table','https://fred.stlouisfed.org/data/'+k)
+   rows=re.findall(r'#(\d{4}-\d{2}-\d{2})\|(-?\d+(?:\.\d+)?)',src.read_text())
+   if len(rows)>1500:
+    data=pd.Series({pd.Timestamp(t):float(x) for t,x in rows}).sort_index()
+    if len(data)>1500 and (pd.Timestamp.now()-data.index[-1]).days<15:data.to_csv(R/k)
+  except Exception as e:print('FRED table fallback:',e)
  if k=='VIXCLS' and not (R/k).exists():
   try:
    a=pd.read_csv(get('vix.csv','https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv'))
