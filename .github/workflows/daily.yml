@@ -12,7 +12,7 @@ permissions:
   id-token: write
 concurrency:
   group: market-fear-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   dashboard:
     runs-on: ubuntu-latest
@@ -26,15 +26,23 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pandas==2.2.3 numpy==2.2.6 openpyxl==3.1.5
-      - name: Refresh and validate
+      - name: Restore previously published snapshot
         run: |
-          for try in 1; do
-            if python engine.py && python publish.py && node --check dist/data.js; then exit 0; fi
-            mv raw "failed-$try" || true
+          if curl -fsSL --max-time 15 https://brecksvillelabs.github.io/market-opportunity-index/data.js -o /tmp/previous.js; then
+            python restore.py
+          fi
+      - name: Refresh and validate
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[site-only]')
+        run: |
+          if ! (python -u engine.py && python publish.py); then
             echo "::warning::Running market-only recovery"
-          done
-          python fallback.py
+            python fallback.py
+          fi
+      - name: Verify dashboard
+        run: |
           node --check dist/data.js
+          node --check dist/app.js
+          test -s dist/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
