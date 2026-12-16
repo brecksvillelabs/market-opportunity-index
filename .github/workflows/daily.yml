@@ -1,0 +1,42 @@
+name: Refresh market fear
+on:
+  schedule:
+    - cron: '0 18 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: market-fear-pages
+  cancel-in-progress: false
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.2.6 openpyxl==3.1.5
+      - name: Refresh and validate
+        run: |
+          for try in 1 2 3; do
+            if python engine.py && python publish.py && node --check dist/data.js; then exit 0; fi
+            mv raw "failed-$try" || true
+            sleep 30
+          done
+          exit 1
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
