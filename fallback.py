@@ -35,4 +35,7 @@ for k,d in a.items():
   print('::warning::'+k+' retained previous reading: '+str(e));d['degraded']=True
 print('Validated independent fear feeds:',updated)
 if len(updated)<5:raise RuntimeError('Too few reliable observations')
+import caps
+a['BTC']['basket']=caps.refresh()
 dst.write_text('const DATA='+json.dumps(a,allow_nan=False,separators=(',',':')))
+

@@ -51,4 +51,7 @@ dest=Path('dist/data.js')
 if dest.exists():
  old=json.loads(dest.read_text().split('=',1)[1])
  for k in out:assert old[k]['asof']<=out[k]['asof'] and old[k]['scoreDate']<=out[k]['scoreDate']
+import caps
+out['BTC']['basket']=caps.refresh()
 dest.write_text('const DATA='+json.dumps(out,allow_nan=False,separators=(',',':')))
+
